@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccessGuard | Database Access Governance</title>
+<style>
+:root{--bg:#081321;--panel:#101f32;--panel2:#142840;--line:#243b55;--text:#eaf2fb;--muted:#9db0c5;--cyan:#35d4e8;--green:#48d597;--yellow:#f5c15c;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Segoe UI,Arial,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0b1929;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.brand span{color:var(--cyan)}.user{color:var(--muted)}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 68px)}
+aside{padding:24px 14px;border-right:1px solid var(--line);background:#0b1929}.nav{padding:12px 14px;border-radius:9px;color:var(--muted);cursor:pointer;margin:4px 0}.nav.active,.nav:hover{background:#17314b;color:#fff}.nav b{margin-right:10px}
+main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}h1{font-size:26px;margin:0 0 7px}.sub{color:var(--muted)}button{border:0;border-radius:8px;padding:10px 15px;background:var(--cyan);color:#06202b;font-weight:700;cursor:pointer}button.secondary{background:#203b56;color:var(--text);border:1px solid #34516e}button.danger{background:#5b2934;color:#ffdce0}button:disabled{opacity:.45;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px}.metric{font-size:28px;font-weight:750;margin:8px 0}.label,.muted{color:var(--muted)}.metric-note{font-size:12px;color:var(--green)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.panel{margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 15px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}input,select,textarea{background:#0b1929;border:1px solid #34516e;border-radius:8px;padding:10px;color:var(--text);outline:none}input{min-width:180px}select{min-width:150px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:12px;font-weight:600}td{font-size:13px}.pill{padding:4px 8px;border-radius:20px;font-size:11px;background:#1b3b52;color:#9deafa;white-space:nowrap}.good{background:#173d35;color:#8ce4ba}.warn{background:#493d20;color:#ffda82}.bad{background:#4b2931;color:#ffaaaa}.small{font-size:12px;color:var(--muted)}.bar{height:7px;background:#233b53;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.hidden{display:none!important}.person{padding:12px 0;border-bottom:1px solid var(--line)}.person:last-child{border:0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}.dot.y{background:var(--yellow)}.dot.r{background:var(--red)}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.dialog{width:min(540px,100%);background:var(--panel2);border:1px solid #45627e;border-radius:14px;padding:22px;box-shadow:0 20px 70px #0009}.dialog h2{margin-top:0}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select,.field textarea{width:100%}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.notice{padding:12px;border-radius:9px;background:#173b3d;color:#a9f0d4;margin-bottom:14px}.risk{border-left:3px solid var(--yellow);padding:10px 12px;background:#18283a;border-radius:5px;margin:9px 0}.risk.high{border-color:var(--red)}.view{display:none}.view.active{display:block}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:8px}.nav{white-space:nowrap}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}main{padding:17px}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.top{display:block}.top button{margin-top:14px}header{padding:0 15px}}
+</style></head>
+<body>
+<header><div class="brand">◈ <span>Access</span>Guard</div><div class="user">Database Governance Workspace　|　Admin ▾</div></header>
+<div class="layout"><aside>
+<div class="nav active" data-view="overview"><b>▦</b>Overview</div>
+<div class="nav" data-view="access"><b>◉</b>Access explorer</div>
+<div class="nav" data-view="requests"><b>⇧</b>Requests & approvals</div>
+<div class="nav" data-view="risks"><b>⚑</b>Risk centre</div>
+<div class="nav" data-view="audit"><b>≡</b>Audit trail</div>
+</aside><main>
+<section class="view active" id="overview">
+<div class="top"><div><h1>Access governance overview</h1><div class="sub">A clear view of who can access what across your database estate.</div></div><button onclick="openRequest()">＋ Request access</button></div>
+<div class="cards">
+<div class="card"><div class="label">Active identities</div><div class="metric" id="identityCount">128</div><div class="metric-note">Across 4 database systems</div></div>
+<div class="card"><div class="label">Access grants</div><div class="metric" id="grantCount">346</div><div class="metric-note">Role and direct permissions</div></div>
+<div class="card"><div class="label">Pending requests</div><div class="metric" id="pendingCount">3</div><div class="metric-note">Awaiting review</div></div>
+<div class="card"><div class="label">Open risks</div><div class="metric">7</div><div class="metric-note" style="color:var(--yellow)">2 need urgent attention</div></div>
+</div>
+<div class="grid2"><div class="panel"><h2>Access by database</h2>
+<div class="person"><div class="row"><b>Customer Production DB</b><span class="small">82 users</span></div><div class="bar"><i style="width:82%"></i></div></div>
+<div class="person"><div class="row"><b>Finance Warehouse</b><span class="small">46 users</span></div><div class="bar"><i style="width:58%"></i></div></div>
+<div class="person"><div class="row"><b>Analytics Cluster</b><span class="small">64 users</span></div><div class="bar"><i style="width:68%"></i></div></div>
+<div class="person"><div class="row"><b>HR Records DB</b><span class="small">21 users</span></div><div class="bar"><i style="width:31%"></i></div></div></div>
+<div class="panel"><h2>Needs attention</h2>
+<div class="risk high"><b>Shared credential detected</b><div class="small">legacy_reporting · Customer Production DB</div></div>
+<div class="risk high"><b>Dormant privileged account</b><div class="small">svc_old_export · inactive for 94 days</div></div>
+<div class="risk"><b>Broad permission</b><div class="small">Analyst group has write access to 3 schemas</div></div>
+<button class="secondary" onclick="show('risks')">Investigate risks →</button></div></div>
+<div class="panel"><h2>Recent activity</h2><div id="recentActivity" class="small">09:42 — Priya Sharma requested read access to Customer Production DB<br><br>Yesterday — Temporary admin access expired for Rahul Verma<br><br>Yesterday — Access review completed for Finance Warehouse</div></div>
+</section>
+<section class="view" id="access"><div class="top"><div><h1>Access explorer</h1><div class="sub">Explore effective access by person or database object.</div></div><button onclick="openRequest()">＋ Request access</button></div>
+<div class="panel"><div class="toolbar"><input id="searchAccess" placeholder="Search person, role or database…" oninput="renderAccess()"><select id="accessMode" onchange="renderAccess()"><option value="all">All access</option><option value="person">People view</option><option value="database">Database view</option></select></div>
+<table><thead><tr><th>Identity</th><th>Database / object</th><th>Permission</th><th>Inherited through</th><th>Type</th></tr></thead><tbody id="accessRows"></tbody></table></div></section>
+<section class="view" id="requests"><div class="top"><div><h1>Requests & approvals</h1><div class="sub">Time-bound, reviewed access with a recorded decision.</div></div><button onclick="openRequest()">＋ New request</button></div>
+<div class="panel"><h2>Request queue</h2><table><thead><tr><th>Requester</th><th>Resource</th><th>Permission</th><th>Duration</th><th>Status / action</th></tr></thead><tbody id="requestRows"></tbody></table></div>
+<div class="panel"><h2>Temporary access</h2><div class="small">Temporary grants automatically expire at the end of their approved period.</div><table><thead><tr><th>Person</th><th>Resource</th><th>Permission</th><th>Expires</th><th>Status</th></tr></thead><tbody id="tempRows"></tbody></table></div></section>
+<section class="view" id="risks"><div class="top"><div><h1>Risk centre</h1><div class="sub">Investigate unusual or excessive access and record remediation.</div></div></div>
+<div class="panel"><h2>Detected access risks</h2><div class="risk high"><div class="row"><b>Shared credential: legacy_reporting</b><span class="pill bad">High</span></div><p class="small">A shared login prevents reliable attribution of individual actions.</p><button class="secondary" onclick="resolveRisk(this)">Mark investigated</button></div>
+<div class="risk high"><div class="row"><b>Dormant privileged account: svc_old_export</b><span class="pill bad">High</span></div><p class="small">Privileged identity has had no recorded activity for 94 days.</p><button class="secondary" onclick="resolveRisk(this)">Mark investigated</button></div>
+<div class="risk"><div class="row"><b>Excessive permission: Analyst group</b><span class="pill warn">Medium</span></div><p class="small">Write permission appears broader than the group's stated reporting purpose.</p><button class="secondary" onclick="resolveRisk(this)">Mark investigated</button></div>
+</div></section>
+<section class="view" id="audit"><div class="top"><div><h1>Audit trail</h1><div class="sub">Evidence of who requested, approved, changed or reviewed access.</div></div><button class="secondary" onclick="downloadAudit()">↓ Export CSV</button></div>
+<div class="panel"><div class="toolbar"><input id="auditSearch" placeholder="Filter audit events…" oninput="renderAudit()"></div><table><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Resource</th><th>Decision / detail</th></tr></thead><tbody id="auditRows"></tbody></table></div></section>
+</main></div>
+<div class="modal hidden" id="requestModal"><div class="dialog"><h2>Request database access</h2><div class="small">Requests follow least-privilege review and are recorded in the audit trail.</div>
+<div class="field"><label>Your name</label><input id="reqName" value="Ananya Gupta"></div>
+<div class="field"><label>Database / resource</label><select id="reqResource"><option>Customer Production DB</option><option>Finance Warehouse</option><option>Analytics Cluster</option><option>HR Records DB</option></select></div>
+<div class="field"><label>Permission needed</label><select id="reqPermission"><option>Read</option><option>Write</option><option>Admin</option></select></div>
+<div class="field"><label>Duration</label><select id="reqDuration"><option value="1 day">1 day</option><option value="7 days" selected>7 days</option><option value="30 days">30 days</option></select></div>
+<div class="field"><label>Business justification</label><textarea id="reqReason" rows="3" placeholder="Explain the task and why this permission is needed…"></textarea></div>
+<div class="actions"><button class="secondary" onclick="closeRequest()">Cancel</button><button onclick="submitRequest()">Submit request</button></div></div></div>
+<script>
+let requests=[
+{name:"Priya Sharma",resource:"Customer Production DB",permission:"Read",duration:"7 days",status:"Pending",reason:"Investigate customer support issue"},
+{name:"Rahul Verma",resource:"Analytics Cluster",permission:"Write",duration:"1 day",status:"Pending",reason:"Refresh reporting dataset"},
+{name:"Meera Iyer",resource:"Finance Warehouse",permission:"Read",duration:"30 days",status:"Pending",reason:"Monthly finance report"}
+];
+let access=[
+["Priya Sharma","Customer Production DB · customers","Read","Customer_Support role","Inherited"],
+["Rahul Verma","Analytics Cluster · reports","Write","Direct grant","Direct"],
+["Meera Iyer","Finance Warehouse · transactions","Read","Finance_Analyst role","Inherited"],
+["Aman Singh","Customer Production DB · customers","Admin","DB_Admin role","Inherited"],
+["svc_old_export","HR Records DB · employee_data","Admin","Direct grant","Direct"],
+["Ananya Gupta","Analytics Cluster · dashboards","Read","Analyst role","Inherited"]
+];
+let audit=[
+["09 Dec 2026 09:42","Priya Sharma","Access requested","Customer Production DB","Read · 7 days"],
+["09 Dec 2026 09:15","System","Temporary grant expired","Analytics Cluster","Rahul Verma · Admin"],
+["08 Dec 2026 16:20","R. Kapoor","Access approved","Finance Warehouse","Meera Iyer · Read · 30 days"],
+["08 Dec 2026 14:05","Security Bot","Risk detected","Customer Production DB","Shared credential: legacy_reporting"],
+["07 Dec 2026 11:30","A. Mehta","Access review completed","Finance Warehouse","Quarterly review"]
+];
+let temporary=[["Rahul Verma","Analytics Cluster","Admin","09 Dec 2026 09:15","Expired"],["Meera Iyer","Finance Warehouse","Read","08 Jan 2027","Active"]];
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===id));}
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>show(n.dataset.view));
+function openRequest(){document.getElementById('requestModal').classList.remove('hidden')}function closeRequest(){document.getElementById('requestModal').classList.add('hidden')}
+function submitRequest(){let name=reqName.value.trim(),reason=reqReason.value.trim();if(!name||!reason){alert('Please enter your name and business justification.');return}let r={name,resource:reqResource.value,permission:reqPermission.value,duration:reqDuration.value,status:'Pending',reason};requests.unshift(r);audit.unshift([new Date().toLocaleString(),name,'Access requested',r.resource,r.permission+' · '+r.duration]);closeRequest();renderAll();show('requests');}
+function renderAccess(){let q=(searchAccess.value||'').toLowerCase();accessRows.innerHTML=access.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill">${r[2]}</span></td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
+function renderRequests(){requestRows.innerHTML=requests.map((r,i)=>`<tr><td>${r.name}<div class="small">${r.reason}</div></td><td>${r.resource}</td><td>${r.permission}</td><td>${r.duration}</td><td>${r.status==='Pending'?`<button onclick="decide(${i},'Approved')">Approve</button> <button class="danger" onclick="decide(${i},'Rejected')">Reject</button>`:`<span class="pill ${r.status==='Approved'?'good':'bad'}">${r.status}</span>`}</td></tr>`).join('');tempRows.innerHTML=temporary.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td><span class="pill ${t[4]==='Active'?'good':'warn'}">${t[4]}</span></td></tr>`).join('');pendingCount.textContent=requests.filter(r=>r.status==='Pending').length;}
+function decide(i,status){let r=requests[i];r.status=status;if(status==='Approved'){temporary.unshift([r.name,r.resource,r.permission,'After '+r.duration,'Active']);audit.unshift([new Date().toLocaleString(),'Approver · Admin','Access approved',r.resource,r.name+' · '+r.permission+' · '+r.duration]);}else audit.unshift([new Date().toLocaleString(),'Approver · Admin','Access rejected',r.resource,r.name+' · '+r.permission]);renderAll();}
+function renderAudit(){let q=(auditSearch.value||'').toLowerCase();auditRows.innerHTML=audit.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}
+function renderAll(){renderAccess();renderRequests();renderAudit()}
+function resolveRisk(btn){btn.textContent='Investigated ✓';btn.disabled=true;btn.parentElement.style.opacity='.55';audit.unshift([new Date().toLocaleString(),'Security Admin','Risk investigated','Access estate',btn.parentElement.querySelector('b').textContent]);renderAudit();}
+function downloadAudit(){let csv='Time,Actor,Event,Resource,Detail\\n'+audit.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='accessguard-audit.csv';a.click();URL.revokeObjectURL(a.href)}
+renderAll();
+</script></body></html>
